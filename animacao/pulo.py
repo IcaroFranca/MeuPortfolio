@@ -93,6 +93,22 @@ a.atua(16, maoE=[(4, (24, -29)), (8, (23, -30)), (12, (23, -29)), (16, (23, -29)
 for k, z in enumerate(a.q): z['pes'] = dict(D=(-5, 2), E=(-5, -1)); z['alto'] = dict(D=k // 4 % 2, E=1 - k // 4 % 2)
 fecha('voa', a)
 
+# a mesma queda de três quartos, para quando ele vai pousar já de lado (tablet e lupa)
+a = Ator(0, 0, 'T', corpo=(0, -2), alt=1, olhos='feliz', boca='aberta', cabelo=(0, -1), cracha=(0, -2), mD='aberta', mE='aberta', fD='ar', fE='ar', maoD=(-13, -19), maoE=(15, -23))
+a.atua(16, maoD=[(4, (-12, -23)), (8, (-13, -19)), (12, (-12, -23)), (16, (-13, -19))], maoE=[(4, (17, -19)), (8, (15, -23)), (12, (17, -19)), (16, (15, -23))],
+       corpo=[(4, (0, -3)), (8, (0, -2)), (12, (0, -3)), (16, (0, -2))], alt=[(8, 2), (16, 1)], cab=[(4, (1, 0)), (8, (0, 1)), (12, (0, 0)), (16, (0, 0))], cracha=[(4, (1, -2)), (8, (0, -1)), (12, (-1, -2)), (16, (0, -2))])
+for k, z in enumerate(a.q): u = 2 * math.pi * k / 16; z['alto'] = dict(D=round(3 + 3 * math.sin(u * 2)), E=round(3 - 3 * math.sin(u * 2)))
+fecha('cai_t', a)
+
+# pouso de frente e de três quartos: amassa, passa do ponto e assenta, sem virar o corpo
+def pouso(v):
+    D, E = SOLTA[v]; a = Ator(0, 0, v, corpo=(0, -2), alt=2, olhos='baixo', boca='oh', cabelo=(0, -1), cracha=(0, -2), maoD=(-13, -22), maoE=(15, -22), mD='aberta', mE='aberta')
+    a.atua(18, corpo=[(2, (0, 4), 'freia'), (4, (0, 4)), (9, (0, -1)), (13, (0, 1)), (17, (0, 0))], alt=[(2, -2), (4, -2), (9, 1), (13, 0)], maoD=[(3, (-14, -11), 'freia'), (6, (-11, -5)), (11, (D[0] - 1, D[1] - 2)), (16, D)], maoE=[(4, (15, -10), 'freia'), (7, (12, -4)), (12, (E[0] + 1, E[1] - 2)), (18, E)],
+           cab=[(4, (0, 2)), (8, (0, 0)), (11, (0, -1)), (15, (0, 0))], cabelo=[(2, (0, -1)), (4, (0, 1)), (10, (0, -1)), (14, (0, 1)), (18, (0, 0))], cracha=[(3, (0, 1)), (6, (1, 0)), (10, (-1, 0)), (16, (0, 0))],
+           mD=[(5, 'punho')], mE=[(6, 'punho')], olhos=[(1, 'fecha'), (6, 'meio'), (8, 'aberto')], boca=[(1, 'serio'), (8, 'sorriso'), (16, 'leve')])
+    fecha('pousa' if v == 'F' else 'pousa_t', a)
+pouso('F'); pouso('T')
+
 im = {}; ordem = []; mapa = {}; caixa = None
 for nome, (q, m) in seqs.items():
     ids = []
@@ -109,7 +125,7 @@ S.quantize(64, method=Image.Quantize.FASTOCTREE).save(sys.argv[2], optimize=True
 json.dump(dict(w=w, h=h, col=col, x=Folha.CX - caixa[0], y=Folha.CY + PERNA - caixa[1], **mapa), open(sys.argv[3], 'w'), separators=(',', ':')); print(len(ordem), 'desenhos', w, h, {k: (len(v['q']), {a: b for a, b in v.items() if a != 'q'}) for k, v in mapa.items()})
 if len(sys.argv) > 4:
     def tira(nome): return [ordem[i].crop(caixa) for i in mapa[nome]['q']]
-    L = [tira('cai'), tira('voa')]; F = Image.new('RGB', (w * 14, h * 12), '#20242c'); y = 0
+    L = [tira('cai_t'), tira('pousa'), tira('pousa_t')]; F = Image.new('RGB', (w * 14, h * 12), '#20242c'); y = 0
     for t in L:
         for k, f in enumerate(t): F.paste(f, (k % 14 * w, y + k // 14 * h), f)
         y += -(-len(t) // 14) * h
