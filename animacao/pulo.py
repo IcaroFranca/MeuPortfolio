@@ -79,6 +79,20 @@ a.atua(64, maoD=[(5, (-6, -8)), (13, (-14, -22), 'freia'), (16, (-13, -20)), (24
        cabelo=[(6, (0, -1)), (11, (0, 1)), (17, (0, -1)), (24, (0, 0))], mD=[(6, 'aberta'), (52, 'punho')], mE=[(6, 'aberta'), (54, 'punho')], olhos=[(4, 'fecha'), (7, 'feliz'), (54, 'meio'), (56, 'aberto')], boca=[(6, 'aberta'), (20, 'sorriso'), (58, 'leve')])
 a.atua(30, corpo=[(14, (0, 1)), (30, (0, 0))], olhos=[(12, 'fecha'), (15, 'aberto')]); fecha('festa', a)
 
+# queda: corpo esticado, braços e pernas batendo em tempos trocados, cabelo e crachá para cima. Repete sem emenda a cada 16 quadros
+a = Ator(0, 0, 'F', corpo=(0, -2), alt=1, olhos='feliz', boca='aberta', cabelo=(0, -1), cracha=(0, -2), mD='aberta', mE='aberta', fD='ar', fE='ar', maoD=(-14, -20), maoE=(14, -24))
+a.atua(16, maoD=[(4, (-12, -24)), (8, (-14, -20)), (12, (-12, -24)), (16, (-14, -20))], maoE=[(4, (15, -20)), (8, (14, -24)), (12, (15, -20)), (16, (14, -24))],
+       corpo=[(4, (0, -3)), (8, (0, -2)), (12, (0, -3)), (16, (0, -2))], alt=[(8, 2), (16, 1)], cab=[(4, (1, 0)), (8, (0, 1)), (12, (-1, 0)), (16, (0, 0))], cracha=[(4, (1, -2)), (8, (0, -1)), (12, (-1, -2)), (16, (0, -2))])
+for k, z in enumerate(a.q): u = 2 * math.pi * k / 16; z['alto'] = dict(D=round(3 + 3 * math.sin(u * 2)), E=round(3 - 3 * math.sin(u * 2)))
+fecha('cai', a)
+
+# voo: punho para o alto, outro braço junto do corpo, pernas juntas para trás, cabelo achatado pelo vento
+a = Ator(0, 0, 'T', corpo=(1, -3), alt=3, incl=4, olhos='aberto', boca='sorriso', cabelo=(-1, 1), cracha=(-2, 1), fD='ponta', fE='ponta', maoD=(-9, -8), maoE=(23, -29), cotE=(1, 1), frente='E')
+a.atua(16, maoE=[(4, (24, -29)), (8, (23, -30)), (12, (23, -29)), (16, (23, -29))], maoD=[(8, (-10, -9)), (16, (-9, -8))], corpo=[(5, (1, -2)), (10, (1, -3)), (16, (1, -3))], cab=[(6, (0, -1)), (12, (0, 0))],
+       cracha=[(3, (-3, 1)), (6, (-2, 0)), (10, (-3, 1)), (16, (-2, 1))], cabelo=[(5, (-2, 1)), (10, (-1, 1)), (16, (-1, 1))], olhos=[(16, 'aberto')])
+for k, z in enumerate(a.q): z['pes'] = dict(D=(-5, 2), E=(-5, -1)); z['alto'] = dict(D=k // 4 % 2, E=1 - k // 4 % 2)
+fecha('voa', a)
+
 im = {}; ordem = []; mapa = {}; caixa = None
 for nome, (q, m) in seqs.items():
     ids = []
@@ -95,7 +109,7 @@ S.quantize(64, method=Image.Quantize.FASTOCTREE).save(sys.argv[2], optimize=True
 json.dump(dict(w=w, h=h, col=col, x=Folha.CX - caixa[0], y=Folha.CY + PERNA - caixa[1], **mapa), open(sys.argv[3], 'w'), separators=(',', ':')); print(len(ordem), 'desenhos', w, h, {k: (len(v['q']), {a: b for a, b in v.items() if a != 'q'}) for k, v in mapa.items()})
 if len(sys.argv) > 4:
     def tira(nome): return [ordem[i].crop(caixa) for i in mapa[nome]['q']]
-    L = [tira('anda_dir'), tira('anda_esq'), tira('tablet')[::5], tira('lupa')[::6], tira('festa')[::4]]; F = Image.new('RGB', (w * 14, h * 12), '#20242c'); y = 0
+    L = [tira('cai'), tira('voa')]; F = Image.new('RGB', (w * 14, h * 12), '#20242c'); y = 0
     for t in L:
         for k, f in enumerate(t): F.paste(f, (k % 14 * w, y + k // 14 * h), f)
         y += -(-len(t) // 14) * h
