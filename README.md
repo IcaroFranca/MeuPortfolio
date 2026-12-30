@@ -1,6 +1,6 @@
 # Portfólio · Ícaro Ferreira França
 
-Meu site de portfólio. A página é um quadro de processos: cartões ligados por um fio, com as cores dos sistemas que desenvolvo na Flexibase, e um personagem em pixel art que acompanha a rolagem.
+Meu site de portfólio. A página é um quadro de processos: cartões ligados por um fio, com as cores dos sistemas que desenvolvo na Flexibase, e um personagem em pixel art que aparece em algumas seções.
 
 ## O que tem no site
 
